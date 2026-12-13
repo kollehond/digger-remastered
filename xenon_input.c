@@ -1,3 +1,13 @@
+/* Digger Remastered - Xbox 360 (libxenon) port
+   Copyright (c) 2026 the Digger Xbox 360 port contributors
+   Based on Digger Remastered, Copyright (c) Andrew Jenner 1998-2004.
+
+   This program is free software; you can redistribute it and/or modify it
+   under the terms of the GNU General Public License as published by the
+   Free Software Foundation; either version 2 of the License, or (at your
+   option) any later version. It is distributed WITHOUT ANY WARRANTY; see
+   the GNU General Public License (COPYING) for details. */
+
 /* Digger Remastered - Xbox 360 port: controller -> synthetic DOS scancodes.
    The core's non-Windows path expects make/break scancodes through
    processkey() plus ASCII-ish codes through getkey(); we generate both. */
@@ -56,7 +66,7 @@ void xk_poll(void)
       pguide[p] = pd.guide;
     }
     cur[0] = pd.right; cur[1] = pd.up; cur[2] = pd.left; cur[3] = pd.down;
-    cur[4] = pd.a || pd.x;
+    cur[4] = pd.x;              /* fire = X only (A is menu/confirm) */
     for (i = 0; i < 5; i++) {
       if (cur[i] && !prev[p][i]) { processkey((Uint4)m[i].make); xk_push(m[i].ext); }
       if (!cur[i] && prev[p][i])   processkey((Uint4)m[i].brk);

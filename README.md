@@ -79,7 +79,7 @@ are not used. All other game files are used as released unless listed here.
 | `xenon_plat_xe.c` | libxenon implementation of that layer. |
 | `xenon_plat_host.c` | Desktop test implementation (frame dumps, scripted pad). |
 | `xenon_hw.c` | Timer, key buffer, stand-ins for DOS hardware routines. |
-| `xenon_input.c` | Pad to DOS scancodes; initials picker; Xbox button handling. |
+| `xenon_input.c` | Pad to DOS scancodes; initials picker; Xbox button handling. Fire is X only. |
 | `xenon_vid.c` | VGA/CGA drawing and palette conversion (from `win_vid.c`). |
 | `xenon_snd.c` | Sound ring buffer to 48 kHz stereo output. |
 | `xenon_menu.c` | In-game menu opened by the Xbox button. |
@@ -92,6 +92,7 @@ are not used. All other game files are used as released unless listed here.
 
 Add a new entry here for every release or notable change.
 
+- **2026-12 (controls)**: Analog stick now registers only its dominant axis, and its dead zone was lowered from about 50% to about 25% of travel to cut response lag. A no longer fires (X only); A still confirms in the Xbox menu and initials entry.
 - **2026-12**: Initial Xbox 360 port. Added the platform layer above, the Xbox
   button menu (Resume / Reboot / Power off), the `readdir`/`kbhit` rename, and
   the fix for the freeze after completing a level.
@@ -124,8 +125,9 @@ scripted session.
 
 | Input | Action |
 |-------|--------|
-| D-pad / left stick | Move |
-| A or X | Fire (also "any key" on menus) |
+| D-pad / left stick | Move. The stick registers only its dominant axis (e.g. up only if pushed further up than left/right); dead zone about 25% |
+| X | Fire (also "any key" on menus) |
+| A | Confirm in the Xbox menu and high-score initials. Does not fire |
 | Y | Pause |
 | LB / RB | Music / sound on-off |
 | Start | Start game |

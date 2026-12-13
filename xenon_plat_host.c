@@ -1,3 +1,13 @@
+/* Digger Remastered - Xbox 360 (libxenon) port
+   Copyright (c) 2026 the Digger Xbox 360 port contributors
+   Based on Digger Remastered, Copyright (c) Andrew Jenner 1998-2004.
+
+   This program is free software; you can redistribute it and/or modify it
+   under the terms of the GNU General Public License as published by the
+   Free Software Foundation; either version 2 of the License, or (at your
+   option) any later version. It is distributed WITHOUT ANY WARRANTY; see
+   the GNU General Public License (COPYING) for details. */
+
 /* Desktop test harness for the Xbox 360 port: no display, no audio device.
    Dumps frames to PPM and drives a scripted "controller" so the whole
    game loop can be exercised off-console. Build with Makefile.host. */
@@ -29,7 +39,7 @@ void xp_poll_pad(int idx, xpad *o)
   o->connected = 1;
   if (s > 3.0 && s < 3.4) o->guide = 1;      /* long press */
   if (s > 2.9 && s < 3.6 && (polls & 1)) { *o = (xpad){0}; polls++; return; }  /* "no new data" */
-  if (s > 2.0 && s < 2.3) o->a = 1;                 /* start game from title */
+  if (s > 2.0 && s < 2.3) o->start = 1;                 /* start game from title */
   if (s > 4.0 && s < 5.5) o->right = 1;             /* dig right */
   if (s > 5.5 && s < 6.5) o->down = 1;
   if (s > 12.0 && s < 12.1) o->guide = 1;  /* open menu */

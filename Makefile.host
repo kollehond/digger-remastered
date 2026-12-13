@@ -1,3 +1,4 @@
+# Digger Remastered Xbox 360 port - GPL-2.0-or-later, see COPYING and README.md
 # Desktop smoke test of the platform layer (no libxenon needed)
 CORE = main digger drawing monster bags sound newsnd newsnd2 record scores input sprite ini title cgagrafx vgagrafx alpha
 PLAT = xenon_hw xenon_input xenon_vid xenon_snd xenon_main xenon_title xenon_menu xenon_plat_host

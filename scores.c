@@ -1,3 +1,6 @@
+/* CHANGED 2026 for the Xbox 360 (libxenon) port: getinitial() calls
+   xenon_getinitial() (pad-driven letter picker) when built with XENON.
+   See README.md, Changes. */
 /* Digger Remastered
    Copyright (c) Andrew Jenner 1998-2004 */
 

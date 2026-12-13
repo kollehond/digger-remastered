@@ -1,3 +1,13 @@
+/* Digger Remastered - Xbox 360 (libxenon) port
+   Copyright (c) 2026 the Digger Xbox 360 port contributors
+   Based on Digger Remastered, Copyright (c) Andrew Jenner 1998-2004.
+
+   This program is free software; you can redistribute it and/or modify it
+   under the terms of the GNU General Public License as published by the
+   Free Software Foundation; either version 2 of the License, or (at your
+   option) any later version. It is distributed WITHOUT ANY WARRANTY; see
+   the GNU General Public License (COPYING) for details. */
+
 /* Xbox 360 (libxenon) hardware layer.
    UNTESTED ON HARDWARE. API names follow libxenon's xenos/xe.h, input/input.h
    and xenon_sound/sound.h as used by other libxenon ports (e.g. RetroArch's
@@ -111,10 +121,14 @@ void xp_poll_pad(int idx, xpad *o)
   usb_do_poll();
   if (get_controller_data(&c, idx) == 0) return;   /* 0 = no data */
   o->connected = 1;
-  o->left  = c.left  || c.s1_x < -16000;
-  o->right = c.right || c.s1_x >  16000;
-  o->up    = c.up    || c.s1_y >  16000;
-  o->down  = c.down  || c.s1_y < -16000;
+  {
+    int sl, sr, su, sd;
+    xp_stick_dirs(c.s1_x, c.s1_y, &sl, &sr, &su, &sd);   /* dominant axis only */
+    o->left  = c.left  || sl;
+    o->right = c.right || sr;
+    o->up    = c.up    || su;
+    o->down  = c.down  || sd;
+  }
   o->a = c.a; o->b = c.b; o->x = c.x; o->y = c.y;
   o->lb = c.lb; o->rb = c.rb; o->start = c.start; o->back = c.back; o->guide = c.logo;
 }

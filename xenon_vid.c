@@ -1,3 +1,13 @@
+/* Digger Remastered - Xbox 360 (libxenon) port
+   Copyright (c) 2026 the Digger Xbox 360 port contributors
+   Based on Digger Remastered, Copyright (c) Andrew Jenner 1998-2004.
+
+   This program is free software; you can redistribute it and/or modify it
+   under the terms of the GNU General Public License as published by the
+   Free Software Foundation; either version 2 of the License, or (at your
+   option) any later version. It is distributed WITHOUT ANY WARRANTY; see
+   the GNU General Public License (COPYING) for details. */
+
 /* Digger Remastered - Xbox 360 port: video.
    Drawing routines ported from win_vid.c. The game draws into a 640x400
    8-bit indexed back buffer (each Digger pixel is doubled); xenon_pump()

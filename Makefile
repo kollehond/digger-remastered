@@ -1,3 +1,4 @@
+# Digger Remastered Xbox 360 port - GPL-2.0-or-later, see COPYING and README.md
 # Digger Remastered for Xbox 360 (libxenon).  UNTESTED on hardware.
 # Compare flags/rules with any Makefile in libxenon's example directory;
 # those are the authority for your toolchain revision.

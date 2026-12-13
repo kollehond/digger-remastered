@@ -1,3 +1,13 @@
+/* Digger Remastered - Xbox 360 (libxenon) port
+   Copyright (c) 2026 the Digger Xbox 360 port contributors
+   Based on Digger Remastered, Copyright (c) Andrew Jenner 1998-2004.
+
+   This program is free software; you can redistribute it and/or modify it
+   under the terms of the GNU General Public License as published by the
+   Free Software Foundation; either version 2 of the License, or (at your
+   option) any later version. It is distributed WITHOUT ANY WARRANTY; see
+   the GNU General Public License (COPYING) for details. */
+
 /* generated from win_vid.c: 0xAARRGGBB palettes. Index = pal*2+intensity */
 static const unsigned int vga16_pals[4][16]={
 {0xFF000000,0xFF000080,0xFF008000,0xFF008080,0xFF800000,0xFF800080,0xFF804000,0xFF808080,0xFF404040,0xFF0000FF,0xFF00FF00,0xFF00FFFF,0xFFFF0000,0xFFFF00FF,0xFFFFFF00,0xFFFFFFFF},

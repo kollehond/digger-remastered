@@ -1,3 +1,7 @@
+/* CHANGED 2026 for the Xbox 360 (libxenon) port: s1fillbuffer() calls
+   xenon_pump() when built with XENON so loops that wait on fillbuffer()
+   alone (e.g. the level-complete jingle) keep audio/pads/video serviced.
+   See README.md, Changes. */
 /* Digger Remastered
    Copyright (c) Andrew Jenner 1998-2004 */
 

@@ -1,3 +1,6 @@
+/* CHANGED 2026 for the Xbox 360 (libxenon) port: added a XENON section
+   (flat-file I/O, sound device 1, 512-sample buffer, INI name, version
+   string). See README.md, Changes. */
 /* Digger Remastered
    Copyright (c) Andrew Jenner 1998-2004 */
 
