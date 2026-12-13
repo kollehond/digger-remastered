@@ -107,8 +107,16 @@ void s1killsound(void)
    buffer filled. */
 
 #ifndef _WINDOWS
+#ifdef XENON
+extern void xenon_pump(void);
+#endif
 void s1fillbuffer(void)
 {
+#ifdef XENON
+  /* Some core loops (e.g. soundlevdone) spin on fillbuffer() alone; the
+     platform must drain the audio ring and service video/pads from here. */
+  xenon_pump();
+#endif
   while (firsts!=last) {
     buffer[last]=getsample();
     last=(last+1)&(size-1);

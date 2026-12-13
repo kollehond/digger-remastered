@@ -47,3 +47,9 @@ Xbox (Guide) button
   without the Xbox OS, so there is no Guide to call. The game and its clock
   are frozen while the menu is open. Needs: controller_data_s.logo,
   xenon_smc_power_reboot(), xenon_smc_power_shutdown() (verify in your headers).
+
+Fix: freeze after finishing a level
+  The level-complete jingle (sound.c soundlevdone) loops on fillbuffer() alone,
+  waiting for the sound clock, which only advances when the audio ring drains.
+  newsnd.c s1fillbuffer() now calls xenon_pump() under XENON so audio, pads and
+  video are serviced from any such loop.

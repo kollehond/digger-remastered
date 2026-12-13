@@ -32,16 +32,28 @@ void xp_poll_pad(int idx, xpad *o)
   if (s > 2.0 && s < 2.3) o->a = 1;                 /* start game from title */
   if (s > 4.0 && s < 5.5) o->right = 1;             /* dig right */
   if (s > 5.5 && s < 6.5) o->down = 1;
-  if (s > 7.0 && s < 7.1) o->guide = 1;  /* open menu */
+  if (s > 12.0 && s < 12.1) o->guide = 1;  /* open menu */
   if (s > 3.8 && s < 3.9) o->a = 1;                 /* menu: Resume */
-  if (s > 7.3 && s < 7.4) o->down = 1;              /* menu: move to Reboot */
-  if (s > 7.6 && s < 7.7) o->a = 1;                 /* menu: select Reboot */
+  if (s > 12.3 && s < 12.4) o->down = 1;              /* menu: move to Reboot */
+  if (s > 12.6 && s < 12.7) o->a = 1;                 /* menu: select Reboot */
   polls++;
 }
 
+extern void soundlevdone(void);
 void xp_present(const unsigned int *argb)
 {
-  static const double shots[] = {1.0, 3.5, 6.0, 7.5};
+  static int levdone_tested = 0;
+  extern short timerclock;
+  static double lt = 0; static int lc = 0;
+  { double s = (now_ns() - t0) / 1e9;
+    if (s - lt >= 1.0 && s < 5.0) { printf("host: t=%.1fs timerclock=%d (+%d)\n", s, timerclock, timerclock - lc); lt = s; lc = timerclock; } }
+  if (!levdone_tested && (now_ns() - t0) / 1e9 > 5.0) {
+    levdone_tested = 1;
+    printf("host: calling soundlevdone()...\n"); fflush(stdout);
+    { double a = (now_ns() - t0) / 1e9; soundlevdone(); printf("host: jingle took %.2fs\n", (now_ns() - t0) / 1e9 - a); }
+    printf("host: soundlevdone() returned\n"); fflush(stdout);
+  }
+  static const double shots[] = {1.0, 3.5, 4.8, 12.5};
   double s = (now_ns() - t0) / 1e9;
   static int shot = 0;
   nframes++;
@@ -56,7 +68,7 @@ void xp_present(const unsigned int *argb)
     }
     fclose(f);
   }
-  if (s > 9.0) {
+  if (s > 14.0) {
     printf("host: %d frames presented, %d pad polls, %d audio bytes queued\n",
            nframes, polls, audio_bytes);
     exit(0);
@@ -68,9 +80,11 @@ void xp_audio_init(void) { audio_t = now_ns(); }
 int xp_audio_unplayed(void)
 {
   unsigned long long n = now_ns();
-  long drained = (long)((n - audio_t) / 1000 * 192 / 1000);   /* bytes at 192000 B/s */
-  audio_t = n;
-  audio_q -= (int)drained; if (audio_q < 0) audio_q = 0;
+  long drained = (long)((n - audio_t) * 192 / 1000000);   /* 192000 B/s, ns resolution */
+  if (drained > 0) {                  /* keep the remainder until it is >= 1 byte */
+    audio_t = n;
+    audio_q -= (int)drained; if (audio_q < 0) audio_q = 0;
+  }
   return audio_q;
 }
 void xp_audio_submit(const void *d, int b) { (void)d; audio_q += b; audio_bytes += b; }
