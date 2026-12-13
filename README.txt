@@ -1,6 +1,6 @@
 Digger Remastered -> Xbox 360 (libxenon) port
 =============================================
-Base: the Windows source you supplied (winsrc.zip, GPL, A. Jenner 1998-2004).
+Base: the Windows source (winsrc.zip, GPL, A. Jenner 1998-2004).
 Platform files win_*.c / win_*.h / resource / dialogs are NOT used. The core
 game files are unchanged except two small patches:
   def.h     adds a XENON section (flat-file I/O, sound device 1, 512-sample buffer)
