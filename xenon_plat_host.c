@@ -31,27 +31,59 @@ unsigned long long xp_tb_hz(void) { return 50000000ull; }
 void xp_delay_ms(int ms) { usleep(ms * 1000); }
 void xp_init(void) { t0 = now_ns(); }
 
+/* scripted pad: t in seconds, pulse = 0.1 s press */
+static int pulse(double s, double t) { return s > t && s < t + 0.1; }
 void xp_poll_pad(int idx, xpad *o)
 {
   double s = (now_ns() - t0) / 1e9;
   *o = (xpad){0};
   if (idx != 0) return;
   o->connected = 1;
-  if (s > 3.0 && s < 3.4) o->guide = 1;      /* long press */
+  if (s > 3.0 && s < 3.4) o->guide = 1;                 /* long press */
   if (s > 2.9 && s < 3.6 && (polls & 1)) { *o = (xpad){0}; polls++; return; }  /* "no new data" */
-  if (s > 2.0 && s < 2.3) o->start = 1;                 /* start game from title */
-  if (s > 4.0 && s < 5.5) o->right = 1;             /* dig right */
+  if (pulse(s, 2.0)) o->start = 1;                       /* start game */
+  if (s > 4.0 && s < 5.5) o->right = 1;                  /* dig right */
   if (s > 5.5 && s < 6.5) o->down = 1;
-  if (s > 12.0 && s < 12.1) o->guide = 1;  /* open menu */
-  if (s > 3.8 && s < 3.9) o->a = 1;                 /* menu: Resume */
-  if (s > 12.3 && s < 12.4) o->down = 1;              /* menu: move to Reboot */
-  if (s > 12.6 && s < 12.7) o->a = 1;                 /* menu: select Reboot */
+  if (pulse(s, 3.8)) o->a = 1;                           /* menu #1: Resume */
+  /* menu #2 (7.0): sliders, then NEW GAME with confirm */
+  if (pulse(s, 7.0)) o->guide = 1;
+  if (pulse(s, 7.6) || pulse(s, 7.8)) o->down = 1;       /* NEW GAME, MUSIC */
+  if (pulse(s, 8.0) || pulse(s, 8.3)) o->right = 1;      /* music 50 -> 70 */
+  if (pulse(s, 8.6)) o->down = 1;                        /* SOUND */
+  if (pulse(s, 8.8)) o->left = 1;                        /* sound 50 -> 40 */
+  if (pulse(s, 9.4) || pulse(s, 9.6)) o->up = 1;         /* back to NEW GAME */
+  if (pulse(s, 9.8)) o->a = 1;                           /* ask "SURE?" */
+  if (pulse(s, 10.4)) o->a = 1;                          /* confirm: new game */
+  /* menu #3 (13.0): EXIT TO AURORA with confirm */
+  if (pulse(s, 13.0)) o->guide = 1;
+  if (pulse(s, 13.7) || pulse(s, 13.9) || pulse(s, 14.1) || pulse(s, 14.3)) o->down = 1;
+  if (pulse(s, 14.6) || pulse(s, 14.9)) o->a = 1;
   polls++;
 }
 
+/* host-only: count game starts (linker --wrap) to prove "New game" restarts */
+extern void __real_initlives(void);
+static int game_starts = 0;
+void __wrap_initlives(void) { game_starts++; __real_initlives(); }
+/* host-only: classify produced samples by source (linker --wrap) */
+extern unsigned char __real_xs_scale(unsigned char s);
+extern int xs_src_music;
+static long snd_music_active = 0, snd_fx_active = 0, snd_total = 0;
+unsigned char __wrap_xs_scale(unsigned char s)
+{
+  snd_total++;
+  if (s != 0 && s != 128) { if (xs_src_music) snd_music_active++; else snd_fx_active++; }
+  return __real_xs_scale(s);
+}
 extern void soundlevdone(void);
+extern void soundemerald(int n);
+extern void soundfire(int n);
 void xp_present(const unsigned int *argb)
 {
+  static int fx_tested = 0;
+  if (!fx_tested && (now_ns() - t0) / 1e9 > 1.5) {   /* trigger real effects through the game's own routines */
+    fx_tested = 1; soundemerald(0); soundfire(0);
+  }
   static int levdone_tested = 0;
   extern short timerclock;
   static double lt = 0; static int lc = 0;
@@ -63,11 +95,11 @@ void xp_present(const unsigned int *argb)
     { double a = (now_ns() - t0) / 1e9; soundlevdone(); printf("host: jingle took %.2fs\n", (now_ns() - t0) / 1e9 - a); }
     printf("host: soundlevdone() returned\n"); fflush(stdout);
   }
-  static const double shots[] = {1.0, 3.5, 4.8, 12.5};
+  static const double shots[] = {1.0, 3.5, 6.0, 9.2, 10.1, 12.5};
   double s = (now_ns() - t0) / 1e9;
   static int shot = 0;
   nframes++;
-  if (shot < 4 && s >= shots[shot]) {
+  if (shot < 6 && s >= shots[shot]) {
     char name[64]; FILE *f; int i;
     sprintf(name, "/tmp/frame%d.ppm", shot++);
     f = fopen(name, "wb");
@@ -78,7 +110,7 @@ void xp_present(const unsigned int *argb)
     }
     fclose(f);
   }
-  if (s > 14.0) {
+  if (s > 17.0) {
     printf("host: %d frames presented, %d pad polls, %d audio bytes queued\n",
            nframes, polls, audio_bytes);
     exit(0);
@@ -99,5 +131,6 @@ int xp_audio_unplayed(void)
 }
 void xp_audio_submit(const void *d, int b) { (void)d; audio_q += b; audio_bytes += b; }
 void xp_quit(void) { }
-void xp_reboot(void)   { printf("host: REBOOT requested (%d frames)\n", nframes); exit(0); }
+void xp_reboot(void)   { printf("host: samples=%ld audible-as-music=%ld audible-as-effect=%ld\n", snd_total, snd_music_active, snd_fx_active);
+  printf("host: REBOOT requested (%d frames, %d game starts)\n", nframes, game_starts); exit(0); }
 void xp_shutdown(void) { printf("host: SHUTDOWN requested\n"); exit(0); }

@@ -194,3 +194,10 @@ void xv_fillrect(int x, int y, int w, int h, int color)   /* 640x400 coords */
   xv_dirty = 1;
 }
 void xv_flush_now(void) { xv_dirty = 1; xv_present_if_dirty(); }
+
+/* Digger text colour class (1 green, 2 red, 3 yellow) -> palette index for fills */
+int xv_cidx(int c)
+{
+  static const int vga[4] = {0, 10, 12, 14};
+  return cga_mode ? (c & 3) : vga[c & 3];
+}

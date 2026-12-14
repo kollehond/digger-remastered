@@ -1,3 +1,6 @@
+/* CHANGED 2026 for the Xbox 360 (libxenon) port: under XENON, soundint()
+   records whether the current tick is music or a sound effect so the
+   platform can apply separate volumes. See README.md, Changes. */
 /* Digger Remastered
    Copyright (c) Andrew Jenner 1998-2004 */
 
@@ -23,6 +26,10 @@ Sint3 timerclock=0;
 
 bool soundflag=TRUE,musicflag=TRUE;
 
+#ifdef XENON
+extern int xs_src_music;            /* 1 = music, 0 = sound effect (xenon_snd.c) */
+static Uint4 xs_m_t0=0,xs_m_t2=0;
+#endif
 void soundint(void);
 void soundlevdoneoff(void);
 void soundlevdoneupdate(void);
@@ -98,6 +105,9 @@ void soundint(void)
     t2val=40;
     if (musicflag)
       musicupdate();
+#ifdef XENON
+    xs_m_t0=t0val; xs_m_t2=t2val;   /* what music alone asked for */
+#endif
 #ifdef ARM
     else
       soundoff();
@@ -114,6 +124,10 @@ void soundint(void)
     soundfallupdate();
     sound1upupdate();
     soundbonusupdate();
+#ifdef XENON
+    /* if no effect changed the speaker settings, music owns this tick */
+    xs_src_music=(t0val==xs_m_t0 && t2val==xs_m_t2);
+#endif
     if (t0val==0x7d00 || t2val!=40)
       setsoundt2();
     else {
@@ -151,6 +165,9 @@ Sint4 nljpointer=0,nljnoteduration=0;
 void soundlevdone(void)
 {
   Sint4 timer=0;
+#ifdef XENON
+  xs_src_music=1;                   /* the level jingle is music */
+#endif
   soundstop();
   nljpointer=0;
   nljnoteduration=20;

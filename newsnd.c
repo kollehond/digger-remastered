@@ -1,6 +1,7 @@
 /* CHANGED 2026 for the Xbox 360 (libxenon) port: s1fillbuffer() calls
    xenon_pump() when built with XENON so loops that wait on fillbuffer()
-   alone (e.g. the level-complete jingle) keep audio/pads/video serviced.
+   alone (e.g. the level-complete jingle) keep audio/pads/video serviced,
+   and scales each sample by the music/effects volume (xs_scale).
    See README.md, Changes. */
 /* Digger Remastered
    Copyright (c) Andrew Jenner 1998-2004 */
@@ -113,6 +114,7 @@ void s1killsound(void)
 #ifndef _WINDOWS
 #ifdef XENON
 extern void xenon_pump(void);
+extern unsigned char xs_scale(unsigned char s);
 #endif
 void s1fillbuffer(void)
 {
@@ -122,7 +124,11 @@ void s1fillbuffer(void)
   xenon_pump();
 #endif
   while (firsts!=last) {
+#ifdef XENON
+    buffer[last]=xs_scale(getsample());   /* music / effects volume */
+#else
     buffer[last]=getsample();
+#endif
     last=(last+1)&(size-1);
   }
 }

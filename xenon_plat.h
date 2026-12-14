@@ -56,6 +56,17 @@ void xp_shutdown(void);    /* power off (does not return) */
 /* shared platform entry points (xenon_hw.c) */
 void xenon_pump(void);
 void xk_push(int code);
+
+/* volume control (xenon_snd.c); percentages 0..100, 100 = full original level */
+extern int xs_src_music;                 /* 1 = music tick, 0 = sound effect tick */
+int  xs_get_music(void);
+int  xs_get_sound(void);
+void xs_set_music(int pct);
+void xs_set_sound(int pct);
+unsigned char xs_scale(unsigned char s); /* apply gain for the current source */
+void xs_preview(int music);              /* short test tone at the current level */
+void xs_save_volumes(void);              /* persist to DIGGER.INI */
+void xs_silence(void);
 void xk_flush(void);
 void xk_release_all(void);
 void xenon_clock_skip(unsigned long long ticks);

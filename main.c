@@ -1,3 +1,5 @@
+/* CHANGED 2026 for the Xbox 360 (libxenon) port: under XENON the title loop
+   honours xenon_newgame ('New game' in the Xbox menu). See README.md, Changes. */
 /* Digger Remastered
    Copyright (c) Andrew Jenner 1998-2004 */
 
@@ -35,6 +37,9 @@ char pldispbuf[14];
 
 Sint4 curplayer=0,nplayers=1,penalty=0,diggers=1,startlev=1;
 
+#ifdef XENON
+extern int xenon_newgame;
+#endif
 bool levnotdrawn=FALSE,alldead=FALSE,unlimlives=FALSE,started;
 
 char levfname[FILENAME_BUFFER_SIZE];
@@ -355,6 +360,12 @@ int mainprog(void)
 #endif
     while (!started) {
       started=teststart();
+#ifdef XENON
+      if (xenon_newgame) {            /* "New game" chosen in the Xbox menu */
+        xenon_newgame=0;
+        started=TRUE;
+      }
+#endif
 #ifdef _WINDOWS
       if ((getcommand()==19) &&
 #else

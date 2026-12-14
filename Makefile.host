@@ -8,4 +8,11 @@ all:
 	  if [ $$f = main ]; then X=-Dmain=digger_main; else X=; fi; \
 	  gcc $(CFLAGS) $$X -c $$f.c -o /tmp/o_$$f.o || exit 1; done
 	for f in $(PLAT); do gcc $(CFLAGS) -c $$f.c -o /tmp/o_$$f.o || exit 1; done
-	gcc -o /tmp/digger_host $(addprefix /tmp/o_,$(addsuffix .o,$(CORE) $(PLAT)))
+	gcc -Wl,--wrap=initlives -Wl,--wrap=xs_scale -o /tmp/digger_host $(addprefix /tmp/o_,$(addsuffix .o,$(CORE) $(PLAT)))
+
+# Unit tests (desktop): make -f Makefile.host test
+T = gcc -DXENON -std=gnu89 -w -include xenon_compat.h -I.
+test:
+	$(T) tests/test_ctrl.c xenon_input.c -o /tmp/t_ctrl && /tmp/t_ctrl
+	$(T) tests/test_menu.c xenon_menu.c -o /tmp/t_menu && /tmp/t_menu
+	$(T) tests/test_vol.c xenon_snd.c -o /tmp/t_vol && /tmp/t_vol
