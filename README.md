@@ -41,8 +41,7 @@ FOR A PARTICULAR PURPOSE. See the GNU General Public License for details.
 - **Digger** (original game): Windmill Software. This port does not change
   those rights; see the notice above.
 - **Xbox 360 port** (files named `xenon_*`, plus the changes listed below):
-  Copyright (c) 2026 the Digger Xbox 360 port contributors. Replace this line
-  with your own name or handle if you prefer; keep the Andrew Jenner credit.
+  Copyright (c) 2026 kolle_hond
 - Built on **libxenon** / Free60. Check libxenon's own license for the
   requirements that apply to binaries you build against it.
 
